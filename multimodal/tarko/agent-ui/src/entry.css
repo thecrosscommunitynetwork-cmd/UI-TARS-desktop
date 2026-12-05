@@ -175,3 +175,12 @@ strong {
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
+
+@layer utilities {
+  /* Full-height app shell. 100dvh tracks the visible area on mobile browsers,
+     whose address bar would otherwise push the chat input off screen. */
+  .app-viewport-height {
+    height: 100vh;
+    height: 100dvh;
+  }
+}

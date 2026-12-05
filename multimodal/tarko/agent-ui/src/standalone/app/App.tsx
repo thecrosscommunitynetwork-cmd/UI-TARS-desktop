@@ -9,6 +9,7 @@ import { SessionRouter } from './Router/SessionRouter';
 import { Sidebar } from '@/standalone/sidebar';
 import { Navbar } from '@/standalone/navbar';
 import { isSidebarEnabled, isHomeEnabled } from '@/config/web-ui-config';
+import { MobileNavActions } from '@/standalone/sidebar/MobileNavActions';
 
 export const App: React.FC = () => {
   const { initConnectionMonitoring, loadSessions, connectionStatus, activeSessionId } =
@@ -44,7 +45,7 @@ export const App: React.FC = () => {
   if (isReplayMode) {
     console.log('[ReplayMode] Rendering replay layout directly');
     return (
-      <div className="flex h-screen bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden">
+      <div className="flex app-viewport-height bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden">
         {sidebarEnabled && <Sidebar />}
         <div className="flex-1 flex flex-col overflow-hidden">
           <Navbar />
@@ -60,9 +61,10 @@ export const App: React.FC = () => {
         <Route
           path="/"
           element={
-            <div className="flex h-screen bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+            <div className="flex app-viewport-height bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100">
               {sidebarEnabled && <Sidebar />}
               <div className="flex-1 flex flex-col overflow-hidden">
+                <MobileTopBar showMenu={sidebarEnabled} />
                 <div className="flex-1 overflow-y-auto">
                   <HomePage />
                 </div>
@@ -75,9 +77,10 @@ export const App: React.FC = () => {
         <Route
           path="/creating"
           element={
-            <div className="flex h-screen bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+            <div className="flex app-viewport-height bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100">
               {sidebarEnabled && <Sidebar />}
               <div className="flex-1 flex flex-col overflow-hidden">
+                <MobileTopBar showMenu={sidebarEnabled} />
                 <div className="flex-1 overflow-y-auto">
                   <CreatingPage />
                 </div>
@@ -89,7 +92,7 @@ export const App: React.FC = () => {
       <Route
         path="/:sessionId"
         element={
-          <div className="flex h-screen bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden">
+          <div className="flex app-viewport-height bg-[#F2F3F5] dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden">
             {sidebarEnabled && <Sidebar />}
             <div className="flex-1 flex flex-col overflow-hidden">
               <Navbar />
@@ -103,3 +106,10 @@ export const App: React.FC = () => {
     </Routes>
   );
 };
+
+/** Top bar for pages without a Navbar, shown only on phones. */
+const MobileTopBar: React.FC<{ showMenu: boolean }> = ({ showMenu }) => (
+  <div className="md:hidden h-12 flex-shrink-0 flex items-center px-2 pt-[env(safe-area-inset-top)] box-content">
+    <MobileNavActions showMenu={showMenu} showNewTask={false} />
+  </div>
+);

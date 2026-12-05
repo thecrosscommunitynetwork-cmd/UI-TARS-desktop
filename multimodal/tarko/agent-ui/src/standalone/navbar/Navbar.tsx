@@ -30,7 +30,13 @@ import { useLogoType } from '@/common/hooks/useLogoType';
 import { useNavigate } from 'react-router-dom';
 import { apiService } from '@/common/services/apiService';
 import { NavbarModelSelector } from './ModelSelector';
-import { getLogoUrl, getAgentTitle, getWorkspaceNavItems } from '@/config/web-ui-config';
+import {
+  getLogoUrl,
+  getAgentTitle,
+  getWorkspaceNavItems,
+  isSidebarEnabled,
+} from '@/config/web-ui-config';
+import { MobileNavActions } from '@/standalone/sidebar/MobileNavActions';
 import type { WorkspaceNavItemIcon, WorkspaceNavItem } from '@tarko/interface';
 import { getModelDisplayName } from '@/common/utils/modelUtils';
 import { showEmbedFrameAtom, hideEmbedFrameAtom } from '@/common/state/atoms/ui';
@@ -248,8 +254,9 @@ export const Navbar: React.FC = () => {
 
   return (
     <div>
-      <div className="h-12 backdrop-blur-sm flex items-center px-3 flex-shrink-0 relative">
-        <div className="flex items-center">
+      <div className="h-12 backdrop-blur-sm flex items-center px-1 md:px-3 flex-shrink-0 relative gap-1">
+        <MobileNavActions showMenu={isSidebarEnabled()} />
+        <div className="hidden md:flex items-center">
           {logoType === 'traffic-lights' ? (
             <div className="flex space-x-1.5 mr-3">
               <div className="traffic-light traffic-light-red" />
@@ -261,10 +268,19 @@ export const Navbar: React.FC = () => {
           ) : null}
         </div>
 
-        <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 max-[968px]:absolute max-[968px]:left-1/2 max-[968px]:top-1/2 max-[968px]:transform max-[968px]:-translate-x-1/2 max-[968px]:-translate-y-1/2">
+        <div className="hidden md:block absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 max-[968px]:absolute max-[968px]:left-1/2 max-[968px]:top-1/2 max-[968px]:transform max-[968px]:-translate-x-1/2 max-[968px]:-translate-y-1/2">
           <DynamicNavbarCenter
             sessionMetadata={sessionMetadata}
             activeSessionId={activeSessionId}
+          />
+        </div>
+
+        {/* Phones: no room to centre over the menu buttons, so the model selector sits inline. */}
+        <div className="md:hidden flex-1 min-w-0 flex justify-center overflow-hidden">
+          <DynamicNavbarCenter
+            sessionMetadata={sessionMetadata}
+            activeSessionId={activeSessionId ?? undefined}
+            compact
           />
         </div>
 
@@ -500,11 +516,14 @@ interface DynamicNavbarCenterProps {
     [key: string]: any;
   };
   activeSessionId?: string;
+  /** Hide the agent badge so the model selector fits a phone-width bar. */
+  compact?: boolean;
 }
 
 const DynamicNavbarCenter: React.FC<DynamicNavbarCenterProps> = ({
   sessionMetadata,
   activeSessionId,
+  compact = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState(0);
@@ -521,8 +540,8 @@ const DynamicNavbarCenter: React.FC<DynamicNavbarCenterProps> = ({
       const container = containerRef.current;
       const containerWidth = container.offsetWidth;
 
-      const reservedSpace = 120;
-      const available = Math.max(containerWidth - reservedSpace, 200);
+      const reservedSpace = compact ? 0 : 120;
+      const available = Math.max(containerWidth - reservedSpace, compact ? 0 : 200);
 
       setAvailableWidth(available);
 
@@ -585,7 +604,7 @@ const DynamicNavbarCenter: React.FC<DynamicNavbarCenterProps> = ({
       className="flex items-center gap-3 min-w-0"
       style={{ maxWidth: '100%' }}
     >
-      {sessionMetadata?.agentInfo?.name && (
+      {!compact && sessionMetadata?.agentInfo?.name && (
         <div
           style={{
             ...getAgentBadgeStyles().base,

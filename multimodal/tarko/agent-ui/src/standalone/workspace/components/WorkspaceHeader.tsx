@@ -50,19 +50,19 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-between px-4 py-3 md:p-1 workspace-control-panel">
+    <div className="flex items-center justify-between px-2 py-2 md:p-1 workspace-control-panel">
       <div className="flex items-center min-w-0 flex-1">
         {/* Back button - more compact and subtle */}
         <button
           onClick={onBack}
-          className="mr-3 p-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100/50 dark:hover:bg-gray-700/30 rounded-md transition-all duration-150 hover:scale-105 hover:-translate-x-0.5 active:scale-95"
+          className="mr-1.5 md:mr-3 p-2 md:p-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100/50 dark:hover:bg-gray-700/30 rounded-md transition-all duration-150 hover:scale-105 hover:-translate-x-0.5 active:scale-95"
           title="Back to workspace"
         >
           <FiArrowLeft size={16} />
         </button>
 
         {/* Icon - smaller and more refined */}
-        <div className="w-7 h-7 mr-3 rounded-lg flex items-center justify-center overflow-hidden relative flex-shrink-0 shadow-sm ring-1 ring-gray-200/50 dark:ring-gray-700/30">
+        <div className="w-7 h-7 mr-2 md:mr-3 rounded-lg flex items-center justify-center overflow-hidden relative flex-shrink-0 shadow-sm ring-1 ring-gray-200/50 dark:ring-gray-700/30">
           {isResearchReport ? (
             <>
               <div className="absolute inset-0 bg-gradient-to-br from-accent-50 to-accent-100/50 dark:from-accent-900/30 dark:to-accent-800/20" />
@@ -84,7 +84,8 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
             <h2 className="font-medium text-gray-900 dark:text-gray-100 text-base leading-tight truncate">
               {panelContent.title === 'browser_vision_control' ? 'Browser' : panelContent.title}
             </h2>
-            <div className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap flex-shrink-0 font-mono">
+            {/* Hidden on phones so the title has room */}
+            <div className="hidden sm:block text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap flex-shrink-0 font-mono">
               {formatTimestamp(panelContent.timestamp, true)}
             </div>
           </div>
@@ -97,7 +98,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
         </div>
       </div>
 
-      <div className="ml-4 flex-shrink-0 flex items-center gap-3">
+      <div className="ml-2 md:ml-4 flex-shrink-0 flex items-center gap-1.5 md:gap-3">
         {/* File display mode toggle */}
         {showToggle && toggleConfig && <ToggleSwitch<FileDisplayMode> {...toggleConfig} />}
 

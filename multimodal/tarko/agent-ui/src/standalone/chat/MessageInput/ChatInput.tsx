@@ -25,6 +25,7 @@ import { HomeAgentOptionsSelector } from '@/standalone/home/HomeAgentOptionsSele
 import { HomeChatBottomSettings } from '@/standalone/home/HomeChatBottomSettings';
 import { ChatBottomSettings } from './ChatBottomSettings';
 import { useNavbarStyles } from '@tarko/ui';
+import { useIsCoarsePointer } from '@/common/hooks/useMediaQuery';
 
 interface ChatInputProps {
   onSubmit: (content: string | ChatCompletionContentPart[]) => Promise<void>;
@@ -62,6 +63,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   const [uploadedImages, setUploadedImages] = useState<ChatCompletionContentPart[]>([]);
   const [isAborting, setIsAborting] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const isCoarsePointer = useIsCoarsePointer();
   const [activeAgentOptions, setActiveAgentOptions] = useState<
     Array<{ key: string; title: string; currentValue: any; displayValue?: string }>
   >([]);
@@ -376,14 +378,18 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     setUploadedImages((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // Touch keyboards have no Ctrl key: there the send button is the only way to send.
+  const shortcutHint = isCoarsePointer ? '' : ', Ctrl+Enter to send';
   const defaultPlaceholder =
     connectionStatus && !connectionStatus.connected
       ? 'Server disconnected...'
       : isProcessing
         ? `${getAgentTitle()} is running...`
         : contextualSelectorEnabled
-          ? `Ask ${getAgentTitle()} something... (Use @ to reference files/folders, Ctrl+Enter to send)`
-          : `Ask ${getAgentTitle()} something... (Ctrl+Enter to send)`;
+          ? `Ask ${getAgentTitle()} something... (Use @ to reference files/folders${shortcutHint})`
+          : isCoarsePointer
+            ? `Ask ${getAgentTitle()} something...`
+            : `Ask ${getAgentTitle()} something... (Ctrl+Enter to send)`;
 
   return (
     <div className={`relative ${className}`}>
@@ -455,7 +461,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                   : variant === 'home'
                     ? 'min-h-[120px]'
                     : 'min-h-[100px]'
-              } max-h-[220px] bg-transparent text-sm leading-relaxed rounded-[1.4rem]`}
+              } max-h-[220px] bg-transparent text-base md:text-sm leading-relaxed rounded-[1.4rem]`}
               rows={2}
             />
 
@@ -612,7 +618,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               </span>
               Agent is processing your request...
             </span>
-          ) : (
+          ) : isCoarsePointer ? null : (
             <span className="text-gray-500 dark:text-gray-400 transition-opacity hover:opacity-100 animate-in fade-in duration-300">
               {contextualSelectorEnabled ? (
                 <>
